@@ -17,19 +17,26 @@ offline worker atomically claims one queued run, then executes and persists:
 
 Each analysis run has a UUID, canonical request SHA-256, source-document
 SHA-256, timestamps, status, and optimistic version. The supported state
-sequence is:
+sequence begins as:
 
 ```text
 queued (v1) -> running (v2) -> completed or failed (v3)
 ```
 
+Lease recovery and heartbeats add real optimistic revisions, so terminal runs
+are not generally fixed at version 3. For example, an expired lease can produce
+`running/v2 → recovered running/v3 → completed/v4`; a heartbeat also increments
+the run version. Exhausted recovery enters the distinct `dead_letter` status.
+
 Completed runs retain the validated diagnosis, rewrite, and dashboard JSON.
 Failed runs retain a concise error and no partial artifacts. Stale versions and
 illegal transitions fail closed. `product_total_score` remains `null`.
 Queued work survives an HTTP-process restart. Claiming uses one SQLite write
-transaction so two worker connections cannot claim the same run. Before domain
-execution, the worker revalidates the stored request and its request/source
-checksums.
+transaction so two worker connections cannot claim or recover the same run.
+Each claim creates an attempt with a worker ID, attempt ID, UTC lease, and
+fencing token. Before domain execution, the worker revalidates the stored
+request and its request/source checksums. The complete recovery contract is in
+`V3_WORKER_RECOVERY_ACCEPTANCE.md`.
 
 ## HTTP boundary
 
@@ -47,11 +54,16 @@ Execution is deliberately not exposed as an unauthenticated HTTP endpoint. Run
 one queued item from a local process with:
 
 ```powershell
-python -m diagnosis.application.worker --database diagnosis_runs.sqlite3
+python -m diagnosis.application.worker `
+  --database diagnosis_runs.sqlite3 `
+  --worker-id worker-local-001 `
+  --lease-seconds 300 `
+  --max-recovery-attempts 2
 ```
 
-The JSON result reports whether a run was processed and preserves
-`external_api_calls = 0` and `product_total_score = null`.
+The JSON result reports whether a run was processed, preserves the observed
+external-call-attempt count (`0` for the reference fixtures), and keeps
+`product_total_score = null`.
 
 ## Verification
 
@@ -60,6 +72,7 @@ Run from the repository root:
 ```powershell
 python -m unittest tests.unit.diagnosis.test_application -v
 python -m unittest tests.unit.diagnosis.test_worker -v
+python -m unittest tests.unit.diagnosis.test_worker_recovery -v
 python -m unittest discover -s tests\unit\diagnosis -p "test_*.py" -v
 python -m compileall -q diagnosis tests\unit\diagnosis
 ```
@@ -73,7 +86,7 @@ HTML delivery, health state, and 404/409 behavior.
 ## Explicit non-goals
 
 - no public deployment or authentication;
-- no distributed queue, worker lease, retry, or dead-letter policy;
+- no distributed queue, daemon worker, or multi-host SQLite coordination;
 - no upload/multipart ingestion;
 - no migration into the broken legacy frontend/API graph;
 - no external model or platform API;

@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from diagnosis.application import (
@@ -62,6 +62,15 @@ class OfflineRunWorkerTests(unittest.TestCase):
         service = DiagnosisApplicationService(self.repository, clock=lambda: NOW)
 
         self.assertIsNone(OfflineRunWorker(service).run_once())
+
+    def test_worker_cli_empty_queue_output_remains_exact_and_stable(self):
+        output = io.StringIO()
+
+        with redirect_stdout(output):
+            exit_code = worker_main(["--database", ":memory:", "--worker-id", "worker-empty"])
+
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(json.loads(output.getvalue()), {"processed": False, "run": None})
 
     def test_worker_failure_is_persisted_without_partial_artifacts(self):
         bad_request = self.request.model_copy(update={"target_issue_ids": ["issue:missing"]})
@@ -195,15 +204,67 @@ class OfflineRunWorkerTests(unittest.TestCase):
             output = io.StringIO()
 
             with redirect_stdout(output):
-                exit_code = worker_main(["--database", str(database_path)])
+                exit_code = worker_main(
+                    [
+                        "--database",
+                        str(database_path),
+                        "--worker-id",
+                        "worker-cli",
+                        "--lease-seconds",
+                        "45",
+                        "--max-recovery-attempts",
+                        "4",
+                    ]
+                )
 
             payload = json.loads(output.getvalue())
             self.assertEqual(exit_code, 0)
             self.assertTrue(payload["processed"])
+            self.assertEqual(payload["disposition"], "completed")
             self.assertEqual(payload["run"]["run_id"], "run-cli")
             self.assertEqual(payload["run"]["status"], "completed")
+            self.assertEqual(payload["run"]["max_recovery_attempts"], 4)
             self.assertEqual(payload["run"]["external_api_calls"], 0)
             self.assertIsNone(payload["run"]["product_total_score"])
+            self.assertEqual(payload["attempt"]["worker_id"], "worker-cli")
+            self.assertEqual(payload["attempt"]["status"], "completed")
+            self.assertEqual(payload["attempt"]["fencing_token"], 2)
+
+    def test_worker_cli_distinguishes_dead_letter_without_exposing_request(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            database_path = Path(temporary_directory) / "worker-dead-letter.sqlite3"
+            repository = SQLiteRunRepository(database_path)
+            expired_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            service = DiagnosisApplicationService(
+                repository,
+                clock=lambda: expired_at - timedelta(seconds=1),
+                id_factory=lambda: "run-cli-dead-letter",
+            )
+            service.submit(self.request)
+            repository.claim_next(
+                worker_id="worker-crashed",
+                attempt_id="attempt-crashed",
+                now=expired_at - timedelta(seconds=1),
+                lease_expires_at=expired_at,
+                max_recovery_attempts=0,
+            )
+            repository.close()
+            output = io.StringIO()
+
+            with redirect_stdout(output):
+                exit_code = worker_main(
+                    ["--database", str(database_path), "--worker-id", "worker-recovery"]
+                )
+
+            rendered = output.getvalue()
+            payload = json.loads(rendered)
+            self.assertEqual(exit_code, 0)
+            self.assertTrue(payload["processed"])
+            self.assertEqual(payload["disposition"], "dead_letter")
+            self.assertEqual(payload["run"]["status"], "dead_letter")
+            self.assertEqual(payload["attempt"]["status"], "expired")
+            self.assertNotIn("request_payload", rendered)
+            self.assertNotIn(self.request.source_document.segments[0].text, rendered)
 
 
 if __name__ == "__main__":

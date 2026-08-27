@@ -33,10 +33,11 @@ def create_app(database_path: str | Path = "diagnosis_runs.sqlite3") -> FastAPI:
 
     app = FastAPI(
         title="Juben Diagnosis V3",
-        version="0.3.0-experimental",
+        version="0.4.0-experimental",
         description=(
-            "Evidence-bound Phase 2/3/4 workflow. Experimental: no calibrated "
-            "product total score and no external provider integration."
+            "Evidence-bound Phase 2/3/4 workflow with leased offline workers. "
+            "Experimental: no calibrated product total score and no external "
+            "provider integration."
         ),
         lifespan=lifespan,
     )

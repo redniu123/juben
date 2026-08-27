@@ -1,4 +1,4 @@
-# Diagnosis V3 reference through Phase 5A, application service, and offline worker
+# Diagnosis V3 through Phase 5A, application service, and leased offline worker
 
 This package is the isolated Phase 0.5 / Phase 1 foundation, the Phase 2
 evidence-diagnosis vertical slice, the Phase 3 constrained rewrite loop, and
@@ -56,11 +56,15 @@ Included:
   rights, anonymization, hashes, invalidation conditions, and confounders, with
   no supplied values or platform thresholds.
 - an isolated application service that persists Phase 2 → Phase 3 → Phase 4
-  requests and `queued → running → completed/failed` runs in SQLite, enforces
+  requests and `queued → running → completed/failed/dead_letter` runs in SQLite, enforces
   optimistic versions, and validates stored JSON back into domain contracts;
-- an atomic one-run offline worker that separates HTTP submission from execution,
-  survives process restarts for queued work, verifies persisted request/source
-  checksums before execution, and emits no work when the queue is empty;
+- an atomic one-run offline worker with worker/attempt identities, UTC leases,
+  heartbeat renewal, version-plus-attempt fencing, bounded expired-lease
+  recovery, an immutable attempt ledger, dead-letter termination, and audited
+  local manual requeue;
+- a `PRAGMA user_version` SQLite migration that upgrades the pre-lease run table
+  without rebuilding it, preserves old queued/completed/failed rows, and turns
+  an old orphaned running row into a recoverable legacy attempt;
 - a standalone FastAPI factory with queued run creation/status/artifact/dashboard
   endpoints. It does not import the legacy `apis` package or any model provider.
 
@@ -124,7 +128,12 @@ python -m uvicorn diagnosis.web.app:create_app --factory --host 127.0.0.1 --port
 
 # Offline worker slice: atomically process one queued run from the same database
 python -m unittest discover -s tests\unit\diagnosis -p "test_worker.py" -v
-python -m diagnosis.application.worker --database diagnosis_runs.sqlite3
+python -m unittest discover -s tests\unit\diagnosis -p "test_worker_recovery.py" -v
+python -m diagnosis.application.worker `
+  --database diagnosis_runs.sqlite3 `
+  --worker-id worker-local-001 `
+  --lease-seconds 300 `
+  --max-recovery-attempts 2
 
 # Render the same validated snapshot as a standalone dashboard page
 python -m diagnosis.dashboard.pipeline `
@@ -146,10 +155,13 @@ candidates rather than publish-ready creative copy. Phase 4 provides a stable
 JSON read model and standalone HTML renderer, not an integration into the legacy
 frontend (whose production build was already broken at the audited baseline).
 The HTTP service and offline worker are separate local processes. The worker
-claims one queued run per invocation and does not yet provide leases, retries,
-dead-letter handling, authentication, upload ingestion, or a request-size
-policy, so this remains a local integration boundary rather than an
-internet-facing deployment.
+claims one queued or expired-leased run per invocation. It has no daemon loop,
+distributed queue, multi-host database coordination, authentication, upload
+ingestion, or request-size policy. Heartbeats are an explicit API boundary, not
+a background thread. This therefore remains a local integration boundary rather
+than an internet-facing deployment. See
+`docs/diagnosis/V3_WORKER_RECOVERY_ACCEPTANCE.md` for the lease, fencing,
+migration, dead-letter, and manual-requeue contract.
 The system does not infer
 subtext, hidden motives, visual performance quality, or platform outcomes. The
 causality and audiovisual experts intentionally return no automated findings

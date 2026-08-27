@@ -114,19 +114,31 @@ class DiagnosisApplicationServiceTests(unittest.TestCase):
 
 
 class DiagnosisStandaloneApiTests(unittest.TestCase):
-    def test_http_vertical_slice_and_not_found_boundary(self):
+    def test_http_submission_is_queued_then_worker_completes_it(self):
         request = load_request(PHASE3_FIXTURE)
         with tempfile.TemporaryDirectory() as temporary_directory:
             database_path = Path(temporary_directory) / "runs.sqlite3"
             with TestClient(create_app(database_path)) as client:
                 created = client.post("/diagnosis/runs", json=request.model_dump(mode="json"))
-                self.assertEqual(created.status_code, 201, created.text)
+                self.assertEqual(created.status_code, 202, created.text)
                 summary = created.json()
-                self.assertEqual(summary["status"], "completed")
+                self.assertEqual(summary["status"], "queued")
+                self.assertEqual(summary["version"], 1)
                 self.assertEqual(summary["external_api_calls"], 0)
                 self.assertIsNone(summary["product_total_score"])
 
                 run_id = summary["run_id"]
+                status_response = client.get(f"/diagnosis/runs/{run_id}")
+                self.assertEqual(status_response.status_code, 200)
+                self.assertEqual(status_response.json()["version"], 1)
+
+                pending_artifacts = client.get(f"/diagnosis/runs/{run_id}/artifacts")
+                self.assertEqual(pending_artifacts.status_code, 409)
+
+                completed = client.app.state.diagnosis_worker.run_once()
+                self.assertIsNotNone(completed)
+                self.assertEqual(completed.status, RunStatus.COMPLETED)
+
                 status_response = client.get(f"/diagnosis/runs/{run_id}")
                 self.assertEqual(status_response.status_code, 200)
                 self.assertEqual(status_response.json()["version"], 3)
@@ -144,7 +156,9 @@ class DiagnosisStandaloneApiTests(unittest.TestCase):
                 self.assertIn("剧本诊断与改稿看板", dashboard_response.text)
 
                 self.assertEqual(client.get("/diagnosis/runs/not-found").status_code, 404)
-                self.assertEqual(client.get("/health").json()["mode"], "experimental-offline")
+                health = client.get("/health").json()
+                self.assertEqual(health["mode"], "experimental-offline")
+                self.assertEqual(health["execution"], "external-worker")
 
 
 if __name__ == "__main__":

@@ -10,10 +10,10 @@ from fastapi.responses import HTMLResponse
 
 from diagnosis.application import (
     AnalysisArtifacts,
-    AnalysisRunExecutionError,
     AnalysisRunSummary,
     DiagnosisApplicationService,
     InvalidArtifactStateError,
+    OfflineRunWorker,
     RunNotFoundError,
     SQLiteRunRepository,
 )
@@ -24,6 +24,7 @@ def create_app(database_path: str | Path = "diagnosis_runs.sqlite3") -> FastAPI:
     """Create an app isolated from the legacy Juben API import graph."""
     repository = SQLiteRunRepository(database_path)
     service = DiagnosisApplicationService(repository)
+    worker = OfflineRunWorker(service)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -32,7 +33,7 @@ def create_app(database_path: str | Path = "diagnosis_runs.sqlite3") -> FastAPI:
 
     app = FastAPI(
         title="Juben Diagnosis V3",
-        version="0.2.0-experimental",
+        version="0.3.0-experimental",
         description=(
             "Evidence-bound Phase 2/3/4 workflow. Experimental: no calibrated "
             "product total score and no external provider integration."
@@ -41,20 +42,15 @@ def create_app(database_path: str | Path = "diagnosis_runs.sqlite3") -> FastAPI:
     )
     app.state.diagnosis_repository = repository
     app.state.diagnosis_service = service
+    app.state.diagnosis_worker = worker
 
     @app.post(
         "/diagnosis/runs",
         response_model=AnalysisRunSummary,
-        status_code=status.HTTP_201_CREATED,
+        status_code=status.HTTP_202_ACCEPTED,
     )
     def create_run(request: RewriteRequest) -> AnalysisRunSummary:
-        try:
-            return service.submit_and_run(request)
-        except AnalysisRunExecutionError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail={"run_id": exc.run_id, "error": str(exc.cause)},
-            ) from exc
+        return service.submit(request)
 
     @app.get("/diagnosis/runs/{run_id}", response_model=AnalysisRunSummary)
     def get_run(run_id: str) -> AnalysisRunSummary:
@@ -83,6 +79,10 @@ def create_app(database_path: str | Path = "diagnosis_runs.sqlite3") -> FastAPI:
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "mode": "experimental-offline"}
+        return {
+            "status": "ok",
+            "mode": "experimental-offline",
+            "execution": "external-worker",
+        }
 
     return app

@@ -52,6 +52,18 @@ class DiagnosisApplicationService:
         *,
         evaluation_runs: list[ModelEvaluationRun] | None = None,
     ) -> AnalysisRunSummary:
+        """Compatibility helper that submits and executes in this process."""
+        queued = self.submit(request)
+        running = self.repository.transition(
+            queued.run_id,
+            expected_version=queued.version,
+            status=RunStatus.RUNNING,
+            updated_at=self._clock(),
+        )
+        return self._execute_running(running, evaluation_runs=evaluation_runs)
+
+    def submit(self, request: RewriteRequest) -> AnalysisRunSummary:
+        """Persist a validated request without executing analysis work."""
         payload = request.model_dump(mode="json")
         run_id = self._id_factory()
         record = self.repository.create(
@@ -61,13 +73,27 @@ class DiagnosisApplicationService:
             request_payload=payload,
             created_at=self._clock(),
         )
-        running = self.repository.transition(
-            run_id,
-            expected_version=record.version,
-            status=RunStatus.RUNNING,
-            updated_at=self._clock(),
-        )
+        return AnalysisRunSummary.from_record(record)
+
+    def run_next(
+        self,
+        *,
+        evaluation_runs: list[ModelEvaluationRun] | None = None,
+    ) -> AnalysisRunSummary | None:
+        """Claim and execute one queued run, or return ``None`` when idle."""
+        running = self.repository.claim_next_queued(updated_at=self._clock())
+        if running is None:
+            return None
+        return self._execute_running(running, evaluation_runs=evaluation_runs)
+
+    def _execute_running(
+        self,
+        running: AnalysisRunRecord,
+        *,
+        evaluation_runs: list[ModelEvaluationRun] | None = None,
+    ) -> AnalysisRunSummary:
         try:
+            request = _validated_stored_request(running)
             diagnosis = DeterministicDiagnosticMVP().analyze(request.source_document)
             rewrite = DeterministicRewriteLoop().run(request)
             dashboard = DashboardProjector().build(
@@ -82,7 +108,7 @@ class DiagnosisApplicationService:
                 + dashboard.external_api_calls
             )
             completed = self.repository.transition(
-                run_id,
+                running.run_id,
                 expected_version=running.version,
                 status=RunStatus.COMPLETED,
                 updated_at=self._clock(),
@@ -94,14 +120,14 @@ class DiagnosisApplicationService:
         except Exception as exc:
             observed_attempts = getattr(exc, "external_call_attempts", 0)
             self.repository.transition(
-                run_id,
+                running.run_id,
                 expected_version=running.version,
                 status=RunStatus.FAILED,
                 updated_at=self._clock(),
                 error=f"{type(exc).__name__}: {exc}",
                 external_api_calls=observed_attempts,
             )
-            raise AnalysisRunExecutionError(run_id, exc) from exc
+            raise AnalysisRunExecutionError(running.run_id, exc) from exc
         return AnalysisRunSummary.from_record(completed)
 
     def get_run(self, run_id: str) -> AnalysisRunSummary:
@@ -119,6 +145,16 @@ class DiagnosisApplicationService:
         return render_dashboard_html(self.get_artifacts(run_id).dashboard)
 
 
+class OfflineRunWorker:
+    """Process queued runs without importing a model or platform client."""
+
+    def __init__(self, service: DiagnosisApplicationService) -> None:
+        self.service = service
+
+    def run_once(self) -> AnalysisRunSummary | None:
+        return self.service.run_next()
+
+
 class InvalidArtifactStateError(RuntimeError):
     pass
 
@@ -126,6 +162,15 @@ class InvalidArtifactStateError(RuntimeError):
 def _request_checksum(payload: dict[str, object]) -> str:
     canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _validated_stored_request(record: AnalysisRunRecord) -> RewriteRequest:
+    if _request_checksum(record.request_payload) != record.request_checksum:
+        raise ValueError("stored request checksum mismatch")
+    request = RewriteRequest.model_validate(record.request_payload)
+    if source_document_checksum(request.source_document) != record.source_document_checksum:
+        raise ValueError("stored source document checksum mismatch")
+    return request
 
 
 def _artifacts_from_record(record: AnalysisRunRecord) -> AnalysisArtifacts:

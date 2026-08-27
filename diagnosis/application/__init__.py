@@ -16,6 +16,7 @@ from diagnosis.application.service import (
     AnalysisRunExecutionError,
     DiagnosisApplicationService,
     InvalidArtifactStateError,
+    OfflineRunWorker,
 )
 
 __all__ = [
@@ -26,6 +27,7 @@ __all__ = [
     "DiagnosisApplicationService",
     "InvalidArtifactStateError",
     "InvalidRunTransitionError",
+    "OfflineRunWorker",
     "RunConflictError",
     "RunNotFoundError",
     "RunStatus",

@@ -1,4 +1,4 @@
-# Diagnosis V3 reference through Phase 5A and application service
+# Diagnosis V3 reference through Phase 5A, application service, and offline worker
 
 This package is the isolated Phase 0.5 / Phase 1 foundation, the Phase 2
 evidence-diagnosis vertical slice, the Phase 3 constrained rewrite loop, and
@@ -55,10 +55,13 @@ Included:
 - a Phase 5B data contract for metric definitions, dates, applicable scope,
   rights, anonymization, hashes, invalidation conditions, and confounders, with
   no supplied values or platform thresholds.
-- an isolated application service that executes Phase 2 → Phase 3 → Phase 4,
-  persists `queued → running → completed/failed` runs in SQLite, enforces
+- an isolated application service that persists Phase 2 → Phase 3 → Phase 4
+  requests and `queued → running → completed/failed` runs in SQLite, enforces
   optimistic versions, and validates stored JSON back into domain contracts;
-- a standalone FastAPI factory with run creation/status/artifact/dashboard
+- an atomic one-run offline worker that separates HTTP submission from execution,
+  survives process restarts for queued work, verifies persisted request/source
+  checksums before execution, and emits no work when the queue is empty;
+- a standalone FastAPI factory with queued run creation/status/artifact/dashboard
   endpoints. It does not import the legacy `apis` package or any model provider.
 
 Document and report validation fails closed on duplicate/dangling IDs, causal
@@ -119,6 +122,10 @@ python -m diagnosis.case_intake.pipeline tests\fixtures\diagnosis\phase5a\cards
 python -m unittest discover -s tests\unit\diagnosis -p "test_application.py" -v
 python -m uvicorn diagnosis.web.app:create_app --factory --host 127.0.0.1 --port 8000
 
+# Offline worker slice: atomically process one queued run from the same database
+python -m unittest discover -s tests\unit\diagnosis -p "test_worker.py" -v
+python -m diagnosis.application.worker --database diagnosis_runs.sqlite3
+
 # Render the same validated snapshot as a standalone dashboard page
 python -m diagnosis.dashboard.pipeline `
   tests\fixtures\diagnosis\phase3\constrained_rewrite_v0_1.json `
@@ -138,9 +145,11 @@ production orchestration integrations. Phase 3 produces deterministic structural
 candidates rather than publish-ready creative copy. Phase 4 provides a stable
 JSON read model and standalone HTML renderer, not an integration into the legacy
 frontend (whose production build was already broken at the audited baseline).
-The application service runs synchronously and has no authentication, worker
-queue, upload endpoint, or request-size policy, so it is a local integration
-boundary rather than an internet-facing deployment.
+The HTTP service and offline worker are separate local processes. The worker
+claims one queued run per invocation and does not yet provide leases, retries,
+dead-letter handling, authentication, upload ingestion, or a request-size
+policy, so this remains a local integration boundary rather than an
+internet-facing deployment.
 The system does not infer
 subtext, hidden motives, visual performance quality, or platform outcomes. The
 causality and audiovisual experts intentionally return no automated findings

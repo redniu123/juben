@@ -112,6 +112,53 @@ class SQLiteRunRepository:
             raise RunNotFoundError(run_id)
         return _record_from_row(row)
 
+    def claim_next_queued(self, *, updated_at: datetime) -> AnalysisRunRecord | None:
+        """Atomically claim the oldest queued run for one offline worker.
+
+        ``BEGIN IMMEDIATE`` serializes claimers across separate SQLite
+        connections. The status/version predicate remains as a defensive
+        optimistic check and makes duplicate execution fail closed.
+        """
+        with self._lock:
+            try:
+                self._connection.execute("BEGIN IMMEDIATE")
+                row = self._connection.execute(
+                    """
+                    SELECT run_id, version
+                    FROM diagnosis_analysis_runs
+                    WHERE status = ?
+                    ORDER BY created_at ASC, run_id ASC
+                    LIMIT 1
+                    """,
+                    (RunStatus.QUEUED.value,),
+                ).fetchone()
+                if row is None:
+                    self._connection.commit()
+                    return None
+                cursor = self._connection.execute(
+                    """
+                    UPDATE diagnosis_analysis_runs
+                    SET status = ?, version = version + 1, updated_at = ?
+                    WHERE run_id = ? AND status = ? AND version = ?
+                    """,
+                    (
+                        RunStatus.RUNNING.value,
+                        updated_at.isoformat(),
+                        row["run_id"],
+                        RunStatus.QUEUED.value,
+                        row["version"],
+                    ),
+                )
+                if cursor.rowcount != 1:
+                    raise RunConflictError(
+                        f"concurrent claim detected for analysis run {row['run_id']}"
+                    )
+                self._connection.commit()
+            except Exception:
+                self._connection.rollback()
+                raise
+        return self.get(row["run_id"])
+
     def transition(
         self,
         run_id: str,

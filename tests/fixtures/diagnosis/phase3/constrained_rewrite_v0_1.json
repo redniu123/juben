@@ -1,0 +1,41 @@
+{
+  "source_document_path": "../phase2/explicit_issues_v0_1.json",
+  "target_issue_ids": [
+    "issue:finding:explicit.opening_without_trackable_task:beat-setup-1:beat-setup-2",
+    "issue:finding:explicit.adjacent_beat_without_task_progress:beat-setup-1:beat-setup-2"
+  ],
+  "constraints": {
+    "canon": {
+      "characters": ["林夏"],
+      "character_identities": {"林夏": "拒绝顾家婚约的当事人"},
+      "abilities": {},
+      "relationships": {"林夏-顾家": "婚约冲突"},
+      "known_information": {"林夏": ["顾家婚约存在"]},
+      "world_rules": ["九州宗门存在等级"],
+      "timeline": ["林夏在宗门等级背景交代后撕毁婚书"],
+      "props": ["婚书"],
+      "injuries": [],
+      "required_lines": [],
+      "required_events": ["林夏撕毁婚书"],
+      "commercial_requirements": []
+    },
+    "style": {
+      "reference_samples": ["九州宗门等级森严。", "林夏当众撕毁婚书。"],
+      "forbidden_patterns": ["系统提示", "家人们", "震惊体"],
+      "max_stimulus_level": 2,
+      "preserve_register": "简洁古风旁白与动作描写"
+    },
+    "confirmation": {
+      "confirmed": true,
+      "actor_id": "editor-001",
+      "confirmed_at": "2026-08-27T04:00:00Z",
+      "provenance": {
+        "id": "prov:phase3-lock-confirmation",
+        "source_type": "human_correction",
+        "actor_id": "editor-001",
+        "method": "explicit_lock_confirmation",
+        "created_at": "2026-08-27T04:00:00Z"
+      }
+    }
+  }
+}

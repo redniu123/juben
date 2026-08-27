@@ -1,0 +1,165 @@
+{
+  "schema_version": "5A.1",
+  "case_id": "douyin-case-001",
+  "source": {
+    "source_type": "authorized_local_case",
+    "source_url": null,
+    "source_label": "案例一：逐镜头拆解提示词说明",
+    "captured_at_basis": "Phase 5A 本地摄入日期，不代表平台发布日期"
+  },
+  "captured_at": "2026-08-27T00:00:00+08:00",
+  "content_type": "script_breakdown",
+  "platform": "douyin",
+  "original_script_or_excerpt": "要求 AI 仅输出含时间区间、画面内容、镜头运动、景别构图四列的逐镜头 Markdown 表格，并声称时间应精确到毫秒。",
+  "summary": "仅有博主说明和提示词，没有原视频、实际输出或平台表现数据；可作为低证据格式约束案例及时间伪精度反例。",
+  "reviewer_claims": [
+    {
+      "id": "c1-claim-workflow",
+      "statement": "案例作者称博主把提示词和 AI 视频一并交给 AI 做逐镜头分析。",
+      "statement_type": "reviewer_claim",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "attribution": "案例说明作者",
+      "alternative_explanations": [],
+      "uncertainty_reasons": ["没有原视频、上传记录或生成结果可复核"]
+    },
+    {
+      "id": "c1-claim-format",
+      "statement": "提示词要求输出单一 Markdown 表格，并限制为时间区间、画面内容、镜头运动、景别构图四列。",
+      "statement_type": "reviewer_claim",
+      "claim_level": "observation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "attribution": "案例说明中的提示词",
+      "alternative_explanations": [],
+      "uncertainty_reasons": []
+    }
+  ],
+  "evidence_locations": [
+    {
+      "id": "c1-ev-prompt",
+      "artifact_id": "c1-art-note",
+      "evidence_kind": "source_text",
+      "locator": "案例说明.txt 全文",
+      "observation": "本地文本含工作流描述与六条格式要求，不含视频、输出表或表现数据。",
+      "temporal": null
+    }
+  ],
+  "rewrite_operations": [
+    {
+      "id": "c1-op-format",
+      "operation": "format",
+      "description": "把镜头观察限定为固定列的结构化表格。",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "status": "reviewer_proposed"
+    }
+  ],
+  "before_after": [],
+  "observable_strengths": [
+    {
+      "id": "c1-observed-schema",
+      "statement": "提示词明确给出输出载体、列名、语言和禁止表外说明等格式约束。",
+      "statement_type": "observable_fact",
+      "claim_level": "observation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "attribution": "Phase 5A 本地文本核对",
+      "alternative_explanations": [],
+      "uncertainty_reasons": []
+    }
+  ],
+  "possible_weaknesses": [
+    {
+      "id": "c1-inference-false-precision",
+      "statement": "在没有视频、采样密度和镜头边界验证方法时要求毫秒级连续时间区间，会制造无法由证据支持的精度。",
+      "statement_type": "system_inference",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "attribution": "Phase 5A 系统推断",
+      "alternative_explanations": ["若另有逐帧人工复核流程，原始媒体时间码可以更细，但本案例未提供"],
+      "uncertainty_reasons": ["没有原视频和实际输出"]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "c1-unknown-results",
+      "statement": "未知提示词是否实际生成过表格、表格是否准确、是否经过人工复核，以及任何发布效果。",
+      "statement_type": "unknown",
+      "claim_level": "observation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "attribution": "Phase 5A 缺失项登记",
+      "alternative_explanations": [],
+      "uncertainty_reasons": ["授权目录内只有案例说明文本"]
+    }
+  ],
+  "performance_data": null,
+  "transferable_mechanisms": [
+    {
+      "id": "c1-mech-output-schema",
+      "mechanism": "用明确列契约约束镜头分析输出，同时让观察字段与解释字段各自可追溯。",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "target_mappings": ["phase2:evidence_bound_chain", "codebook:guardrail.audiovisual_feasibility"],
+      "candidate_status": "case_only",
+      "limitations": ["只验证了提示词格式，没有验证输出质量", "不得替换现有 Codebook 定义"]
+    },
+    {
+      "id": "c1-mech-format-validation",
+      "mechanism": "结构化输出要求应附带可校验的列数、证据定位和时间精度约束。",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "target_mappings": ["phase4:issue_cards"],
+      "candidate_status": "case_only",
+      "limitations": ["属于格式与校验候选，不是内容效果规则"]
+    }
+  ],
+  "surface_patterns_not_to_copy": [
+    {
+      "id": "c1-reject-millisecond",
+      "statement": "不得照搬“精确到毫秒”或“连续覆盖全片”作为可信度声明；时间精度必须由原始时间码或采样密度支持。",
+      "statement_type": "system_inference",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c1-ev-prompt"],
+      "attribution": "Phase 5A 反例登记",
+      "alternative_explanations": [],
+      "uncertainty_reasons": ["案例未提供逐帧验证"]
+    }
+  ],
+  "evidence_grade": "E1",
+  "rule_status": "rejected_as_rule",
+  "provenance": {
+    "intake_method": "offline_manual_case_intake",
+    "actor_id": "phase5a-intake-v0.1",
+    "created_at": "2026-08-27T00:00:00+08:00",
+    "source_scope_id": "authorized-douyin-case-one",
+    "derivation_notes": ["逐字读取案例说明", "未调用外部服务", "未把格式偏好解释为效果因果"]
+  },
+  "authorization": {
+    "scope_id": "authorized-douyin-case-one",
+    "scope_root_id": "case_one",
+    "allowed_operations": ["read_local", "hash_verify", "derive_case_card"],
+    "external_network_allowed": false,
+    "external_upload_allowed": false,
+    "public_redistribution_allowed": false
+  },
+  "anonymization": {
+    "status": "not_required",
+    "rationale": "授权材料仅为提示词文本，未出现可识别个人信息；仍只允许内部摄入。",
+    "public_export_allowed": false
+  },
+  "artifacts": [
+    {
+      "id": "c1-art-note",
+      "root_id": "case_one",
+      "relative_path": "案例说明.txt",
+      "media_type": "text",
+      "byte_size": 1253,
+      "sha256": "700a530f212caf9364cec39707de805ed921daabfa0e58f5e03fc3f1ea5d647b"
+    }
+  ],
+  "frozen": true,
+  "source_bundle_hash": "2dff08615b90188f0410419da2825f3b09b09dc866296482953b5755d82c56c7",
+  "content_checksum": "5f3e19df3e2959f70c2dcc7d2ba0ba0001f62055e3954f33f9584b81020d5ffe"
+}

@@ -1,0 +1,40 @@
+{
+  "fixture_version": "0.1",
+  "codebook_version": "0.1",
+  "split": "blind",
+  "frozen": true,
+  "content_checksum": "9671814307d9d003cb918ec9f63dbf6cf39695be86d1605c065cc120cc754ad5",
+  "cases": [
+    {
+      "case_id": "blind-001",
+      "genre": "悬疑",
+      "duration_bucket_sec": 60,
+      "quality_bucket": "average",
+      "problem_tags": ["information_gap", "necessary_setup"],
+      "expression_tags": ["information_hiding"],
+      "source_text": "门从里面锁着，桌上的杯子仍在冒热气。",
+      "gold": {
+        "segments": [{"id": "seg-b01", "segment_type": "action"}],
+        "beats": [{"id": "beat-b01", "timing_range_sec": [0.0, 3.0], "evidence_segment_ids": ["seg-b01"]}],
+        "claims": [{"id": "claim-b01", "evidence_segment_ids": ["seg-b01"]}]
+      },
+      "prediction": {
+        "segments": [{"id": "seg-b01", "segment_type": "action"}],
+        "beats": [{"id": "beat-b01", "timing_range_sec": [0.0, 3.0], "evidence_segment_ids": ["seg-b01"]}],
+        "claims": [{"id": "claim-b01", "evidence_segment_ids": ["seg-b01"]}]
+      },
+      "expert_annotations": [
+        {
+          "annotator_id": "expert-a",
+          "labels": {"information_gap": "present", "causal_explanation": "unknown"},
+          "reasons": {"information_gap": "密室与热杯形成待补全问题", "causal_explanation": "当前证据不足"}
+        },
+        {
+          "annotator_id": "expert-b",
+          "labels": {"information_gap": "present", "causal_explanation": "unknown"},
+          "reasons": {"information_gap": "观众知道缺口值得追踪", "causal_explanation": "不能从单句推断原因"}
+        }
+      ]
+    }
+  ]
+}

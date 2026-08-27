@@ -1,0 +1,355 @@
+{
+  "schema_version": "5A.1",
+  "case_id": "douyin-case-002",
+  "source": {
+    "source_type": "authorized_local_case",
+    "source_url": null,
+    "source_label": "案例二：原片与同步拆解表同屏视频",
+    "captured_at_basis": "Phase 5A 本地摄入日期，不代表平台发布日期"
+  },
+  "captured_at": "2026-08-27T00:00:00+08:00",
+  "content_type": "video_breakdown",
+  "platform": "douyin",
+  "original_script_or_excerpt": "本地视频呈现男子向外星人出售时间、体验剩余时间与重新选择的故事；卡片只保留摘要，不声称逐字转写完整。",
+  "summary": "185.086 秒本地视频把原片画面与同步拆解表并置；可吸收原片、缩略图、表格行和事实/解释分栏的证据呈现机制，不能从单案例推导效果因果或平台阈值。",
+  "reviewer_claims": [
+    {
+      "id": "c2-claim-contrast",
+      "statement": "拆解表把外星人、荒凉背景与现代城市解释为强烈对比和超现实叙事暗示。",
+      "statement_type": "reviewer_claim",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-crop-003"],
+      "attribution": "视频内同步拆解表的剧作分析列",
+      "alternative_explanations": ["该视觉组合也可能只是类型设定展示"],
+      "uncertainty_reasons": ["没有独立作者说明或观众研究"]
+    },
+    {
+      "id": "c2-claim-algorithm",
+      "statement": "拆解表把刷手机描述为受算法支配的隐性奴役。",
+      "statement_type": "reviewer_claim",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-crop-054"],
+      "attribution": "视频内同步拆解表的剧作分析列",
+      "alternative_explanations": ["也可以解释为角色个人的时间管理问题"],
+      "uncertainty_reasons": ["属于评论者解读，不是画面本身的可观察事实"]
+    },
+    {
+      "id": "c2-claim-turn",
+      "statement": "拆解表把“还没发生的可以终止”解释为绝境中的转机。",
+      "statement_type": "reviewer_claim",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-crop-150"],
+      "attribution": "视频内同步拆解表的剧作分析列",
+      "alternative_explanations": ["也可被视为世界规则补充而非结构转折"],
+      "uncertainty_reasons": ["没有对照版本或观众反应数据"]
+    }
+  ],
+  "evidence_locations": [
+    {
+      "id": "c2-ev-note",
+      "artifact_id": "c2-art-note",
+      "evidence_kind": "source_text",
+      "locator": "案例说明.txt 全文",
+      "observation": "说明要求拆分视频片段，并分析景别、运镜与剧作。",
+      "temporal": null
+    },
+    {
+      "id": "c2-ev-video",
+      "artifact_id": "c2-art-video",
+      "evidence_kind": "original_media",
+      "locator": "本地 MP4 全片；1080x1440、30fps、时长 185.086 秒",
+      "observation": "画面上半部播放故事原片，下半部同步展示拆解表。",
+      "temporal": {
+        "start_sec": 0.0,
+        "end_sec": 185.086,
+        "basis": "original_media",
+        "sampling_interval_sec": null,
+        "temporal_resolution_sec": 0.033334
+      }
+    },
+    {
+      "id": "c2-ev-sync-table",
+      "artifact_id": "c2-art-video",
+      "evidence_kind": "synchronized_table",
+      "locator": "视频下半部表格，列为镜号、画面、景别、运镜、分析、剧作分析",
+      "observation": "同一播放时间可同时看到原片、行缩略图、镜头属性、画面描述和剧作解释。",
+      "temporal": {
+        "start_sec": 0.0,
+        "end_sec": 183.0,
+        "basis": "synchronized_overlay",
+        "sampling_interval_sec": null,
+        "temporal_resolution_sec": 0.1
+      }
+    },
+    {
+      "id": "c2-ev-sheet-1",
+      "artifact_id": "c2-art-sheet-1",
+      "evidence_kind": "thumbnail",
+      "locator": "sheet_1.jpg，0-45 秒，3 秒间隔",
+      "observation": "接触表保存原片与同步表格在多个时间点的对应关系。",
+      "temporal": {
+        "start_sec": 0.0,
+        "end_sec": 45.0,
+        "basis": "contact_sheet",
+        "sampling_interval_sec": 3.0,
+        "temporal_resolution_sec": 3.0
+      }
+    },
+    {
+      "id": "c2-ev-sheet-2",
+      "artifact_id": "c2-art-sheet-2",
+      "evidence_kind": "thumbnail",
+      "locator": "sheet_2.jpg，48-93 秒，3 秒间隔",
+      "observation": "接触表保存原片与同步表格在多个时间点的对应关系。",
+      "temporal": {
+        "start_sec": 48.0,
+        "end_sec": 93.0,
+        "basis": "contact_sheet",
+        "sampling_interval_sec": 3.0,
+        "temporal_resolution_sec": 3.0
+      }
+    },
+    {
+      "id": "c2-ev-sheet-3",
+      "artifact_id": "c2-art-sheet-3",
+      "evidence_kind": "thumbnail",
+      "locator": "sheet_3.jpg，96-141 秒，3 秒间隔",
+      "observation": "接触表保存原片与同步表格在多个时间点的对应关系。",
+      "temporal": {
+        "start_sec": 96.0,
+        "end_sec": 141.0,
+        "basis": "contact_sheet",
+        "sampling_interval_sec": 3.0,
+        "temporal_resolution_sec": 3.0
+      }
+    },
+    {
+      "id": "c2-ev-sheet-4",
+      "artifact_id": "c2-art-sheet-4",
+      "evidence_kind": "thumbnail",
+      "locator": "sheet_4.jpg，144-183 秒，3 秒间隔",
+      "observation": "接触表保存原片与同步表格在多个时间点的对应关系。",
+      "temporal": {
+        "start_sec": 144.0,
+        "end_sec": 183.0,
+        "basis": "contact_sheet",
+        "sampling_interval_sec": 3.0,
+        "temporal_resolution_sec": 3.0
+      }
+    },
+    {
+      "id": "c2-ev-crop-003",
+      "artifact_id": "c2-art-crop-003",
+      "evidence_kind": "analysis_crop",
+      "locator": "t_003.png；3 秒采样点",
+      "observation": "局部图显示镜号 1-2 及画面、景别、运镜、分析、剧作分析等列。",
+      "temporal": {
+        "start_sec": 3.0,
+        "end_sec": 3.0,
+        "basis": "sampled_frame",
+        "sampling_interval_sec": 3.0,
+        "temporal_resolution_sec": 3.0
+      }
+    },
+    {
+      "id": "c2-ev-crop-054",
+      "artifact_id": "c2-art-crop-054",
+      "evidence_kind": "analysis_crop",
+      "locator": "t_054.png；54 秒采样点",
+      "observation": "局部图显示镜号 30 行，画面描述与剧作解释位于不同列。",
+      "temporal": {
+        "start_sec": 54.0,
+        "end_sec": 54.0,
+        "basis": "sampled_frame",
+        "sampling_interval_sec": 3.0,
+        "temporal_resolution_sec": 3.0
+      }
+    },
+    {
+      "id": "c2-ev-crop-150",
+      "artifact_id": "c2-art-crop-150",
+      "evidence_kind": "analysis_crop",
+      "locator": "t_150.png；150 秒采样点",
+      "observation": "局部图显示镜号 71-72 行，人物对白事实与“转机”解释分列呈现。",
+      "temporal": {
+        "start_sec": 150.0,
+        "end_sec": 150.0,
+        "basis": "sampled_frame",
+        "sampling_interval_sec": 3.0,
+        "temporal_resolution_sec": 3.0
+      }
+    }
+  ],
+  "rewrite_operations": [],
+  "before_after": [],
+  "observable_strengths": [
+    {
+      "id": "c2-observed-sync",
+      "statement": "原片、行缩略图与同步拆解表在同一视频画面内并置，便于回到局部证据复核。",
+      "statement_type": "observable_fact",
+      "claim_level": "observation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-video", "c2-ev-sync-table", "c2-ev-sheet-1", "c2-ev-sheet-4"],
+      "attribution": "Phase 5A 本地视频与接触表核对",
+      "alternative_explanations": [],
+      "uncertainty_reasons": []
+    },
+    {
+      "id": "c2-observed-columns",
+      "statement": "表格使用画面、景别、运镜、分析与剧作分析等分栏，并为行保存缩略图。",
+      "statement_type": "observable_fact",
+      "claim_level": "observation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-crop-003", "c2-ev-crop-054", "c2-ev-crop-150"],
+      "attribution": "Phase 5A 局部图核对",
+      "alternative_explanations": [],
+      "uncertainty_reasons": []
+    }
+  ],
+  "possible_weaknesses": [
+    {
+      "id": "c2-inference-column-boundary",
+      "statement": "“分析”列仍可能混合对白转述、动作观察与心理解释，后续摄入需进一步分为观察、作者主张和系统推断。",
+      "statement_type": "system_inference",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-crop-003", "c2-ev-crop-054"],
+      "attribution": "Phase 5A 系统推断",
+      "alternative_explanations": ["原表可能以简洁为优先而故意合并字段"],
+      "uncertainty_reasons": ["只有单个成品拆解案例"]
+    },
+    {
+      "id": "c2-inference-timing-density",
+      "statement": "3 秒间隔的接触表适合粗定位，但不足以声称镜头边界达到帧级或毫秒级精度。",
+      "statement_type": "system_inference",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-sheet-1", "c2-ev-sheet-2", "c2-ev-sheet-3", "c2-ev-sheet-4"],
+      "attribution": "Phase 5A 采样密度校验",
+      "alternative_explanations": ["直接回看原始 30fps 媒体可提高定位精度，但需另行逐帧核验"],
+      "uncertainty_reasons": []
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "c2-unknown-performance",
+      "statement": "文件名中的“600万人点赞”未经后台数据、日期、口径或来源验证，不能视为 performance_data。",
+      "statement_type": "unknown",
+      "claim_level": "observation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-video"],
+      "attribution": "Phase 5A 缺失项登记",
+      "alternative_explanations": [],
+      "uncertainty_reasons": ["文件名不是平台数据证据"]
+    },
+    {
+      "id": "c2-unknown-provenance",
+      "statement": "未知平台发布日期、账号与作者、表格生成过程、人工修订过程、真实受众及流量来源。",
+      "statement_type": "unknown",
+      "claim_level": "observation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-note", "c2-ev-video"],
+      "attribution": "Phase 5A 缺失项登记",
+      "alternative_explanations": [],
+      "uncertainty_reasons": ["授权目录未提供这些字段"]
+    }
+  ],
+  "performance_data": null,
+  "transferable_mechanisms": [
+    {
+      "id": "c2-mech-sync-source-table",
+      "mechanism": "把原片时间位置、表格行和缩略图绑定，支持从诊断结论回到可复核的视听证据。",
+      "evidence_location_ids": ["c2-ev-video", "c2-ev-sync-table", "c2-ev-crop-003"],
+      "target_mappings": ["codebook:guardrail.audiovisual_feasibility", "phase4:viewer_state_timeline"],
+      "candidate_status": "hypothesis",
+      "limitations": ["这是证据呈现机制，不证明内容效果", "时间精度必须显式记录来源和分辨率"]
+    },
+    {
+      "id": "c2-mech-thumbnail-evidence",
+      "mechanism": "为每个拆解单元保存缩略图和本地证据定位，减少只有结论没有定位的情况。",
+      "evidence_location_ids": ["c2-ev-sheet-1", "c2-ev-sheet-2", "c2-ev-sheet-3", "c2-ev-sheet-4"],
+      "target_mappings": ["phase2:evidence_bound_chain", "phase4:issue_cards"],
+      "candidate_status": "hypothesis",
+      "limitations": ["缩略图不能替代运动、声音和镜头边界核验"]
+    },
+    {
+      "id": "c2-mech-fact-interpretation-columns",
+      "mechanism": "把可观察画面/对白与剧作解释分栏保存，并为解释保留归属与不确定性。",
+      "evidence_location_ids": ["c2-ev-crop-003", "c2-ev-crop-054", "c2-ev-crop-150"],
+      "target_mappings": ["phase2:observation_interpretation_risk_action_verification", "codebook:comprehension.viewer_state_update"],
+      "candidate_status": "hypothesis",
+      "limitations": ["原表并未完全实现认识论分层，本系统只吸收分栏方向"]
+    },
+    {
+      "id": "c2-mech-timing-resolution",
+      "mechanism": "抽帧证据同时记录采样间隔和时间分辨率，避免把粗采样点写成精确镜头边界。",
+      "evidence_location_ids": ["c2-ev-sheet-1", "c2-ev-crop-150"],
+      "target_mappings": ["phase4:viewer_state_timeline"],
+      "candidate_status": "case_only",
+      "limitations": ["3 秒采样只支持粗定位；高精度判断必须回到原始媒体"]
+    }
+  ],
+  "surface_patterns_not_to_copy": [
+    {
+      "id": "c2-reject-surface-story",
+      "statement": "不得把外星人、售卖时间、特定台词、画面风格或文件标题当作可迁移的题材公式。",
+      "statement_type": "system_inference",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-video", "c2-ev-crop-003", "c2-ev-crop-150"],
+      "attribution": "Phase 5A 反例登记",
+      "alternative_explanations": [],
+      "uncertainty_reasons": ["单案例无法区分题材表面与效果机制"]
+    },
+    {
+      "id": "c2-reject-popularity-causality",
+      "statement": "不得由文件名中的点赞描述或单个案例推导因果、平台阈值、题材阈值或通用规则。",
+      "statement_type": "system_inference",
+      "claim_level": "interpretation",
+      "evidence_grade": "E1",
+      "evidence_location_ids": ["c2-ev-video"],
+      "attribution": "Phase 5A 反例登记",
+      "alternative_explanations": [],
+      "uncertainty_reasons": ["没有真实后台数据和对照"]
+    }
+  ],
+  "evidence_grade": "E1",
+  "rule_status": "case_only",
+  "provenance": {
+    "intake_method": "offline_manual_case_intake",
+    "actor_id": "phase5a-intake-v0.1",
+    "created_at": "2026-08-27T00:00:00+08:00",
+    "source_scope_id": "authorized-douyin-case-two",
+    "derivation_notes": ["读取本地说明与媒体元数据", "复核四张接触表与三个局部图", "未调用外部服务", "未转写为逐字稿或推断平台效果"]
+  },
+  "authorization": {
+    "scope_id": "authorized-douyin-case-two",
+    "scope_root_id": "case_two",
+    "allowed_operations": ["read_local", "hash_verify", "derive_case_card"],
+    "external_network_allowed": false,
+    "external_upload_allowed": false,
+    "public_redistribution_allowed": false
+  },
+  "anonymization": {
+    "status": "not_assessed",
+    "rationale": "素材中的人物外观来源与公开再利用权利未在授权目录中证明；仅限内部分析，不允许公开导出。",
+    "public_export_allowed": false
+  },
+  "artifacts": [
+    {"id": "c2-art-note", "root_id": "case_two", "relative_path": "案例说明.txt", "media_type": "text", "byte_size": 99, "sha256": "0a83d9050cd260c4a528cb4b20c990c417e4dc8e5b0fd9d7c65a9bc2990b9b13"},
+    {"id": "c2-art-video", "root_id": "case_two", "relative_path": "video_600万人点赞《反正也没时间活》..._top_0_2.mp4", "media_type": "video", "byte_size": 17723376, "sha256": "071a0a1b09075fdba822293a9a7d1d28fe06140bc93600d10023e66d6e5a7781"},
+    {"id": "c2-art-sheet-1", "root_id": "case_two", "relative_path": "contact-sheets/sheet_1.jpg", "media_type": "image", "byte_size": 552356, "sha256": "f6ca8a8006eb500d08604ea4178e7f65251ef504515763319dce6160c36d3478"},
+    {"id": "c2-art-sheet-2", "root_id": "case_two", "relative_path": "contact-sheets/sheet_2.jpg", "media_type": "image", "byte_size": 572890, "sha256": "c64c6cd9a5dc68887713ba13f1e70bd7c5cf5db2b23d7645d8301c5cac25eeb2"},
+    {"id": "c2-art-sheet-3", "root_id": "case_two", "relative_path": "contact-sheets/sheet_3.jpg", "media_type": "image", "byte_size": 536340, "sha256": "54a36a1b8b64217d8ad64bae97c8e016351c5527f6d7a51ec3a15ccfe478bddd"},
+    {"id": "c2-art-sheet-4", "root_id": "case_two", "relative_path": "contact-sheets/sheet_4.jpg", "media_type": "image", "byte_size": 471346, "sha256": "6246eb1ac734f731983e93c1d85abbf9732ca3d94c6cf2ac9f9b9c417b9a89fb"},
+    {"id": "c2-art-crop-003", "root_id": "case_two", "relative_path": "analysis-crops/t_003.png", "media_type": "image", "byte_size": 793743, "sha256": "8923d24dbdcc8a3f2bc7c53b845de454bca67114e5068dc37d7e55ddfc7adce6"},
+    {"id": "c2-art-crop-054", "root_id": "case_two", "relative_path": "analysis-crops/t_054.png", "media_type": "image", "byte_size": 706314, "sha256": "f78bd58a9b0237b5b4a174038f3866b3bc69eacbb4e8ba00716c8ed6d7b56ed6"},
+    {"id": "c2-art-crop-150", "root_id": "case_two", "relative_path": "analysis-crops/t_150.png", "media_type": "image", "byte_size": 717548, "sha256": "346b288e722e485127e1cca54f46659664bd84f8b4abefb4e1a20a94b1722123"}
+  ],
+  "frozen": true,
+  "source_bundle_hash": "1b1d877e001479d405985985d20d3a7b50ef8031aadccea2ef7b00105a44ed9f",
+  "content_checksum": "d74d51a830b5de415a0f439e10fb68b5db278778d6e2433f56089d6b13ec1538"
+}

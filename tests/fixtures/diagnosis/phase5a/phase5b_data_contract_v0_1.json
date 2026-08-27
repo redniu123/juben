@@ -1,0 +1,70 @@
+{
+  "contract_version": "5B.1",
+  "status": "definition_only",
+  "metric_definitions": [
+    {
+      "metric_id": "early_retention_observation_window",
+      "name": "首个已声明观察窗留存",
+      "operational_definition": "在内容、账号与实验方案预先声明的观察时点仍处于播放状态的有效播放占比。",
+      "numerator": "观察时点仍有效播放的次数",
+      "denominator": "满足预先声明有效播放口径的起播次数",
+      "unit": "ratio",
+      "observation_window": "提交数据时声明具体秒数；本契约不预设平台阈值",
+      "applicable_scope": "同账号、相近流量来源、时长和内容类型的已声明比较范围",
+      "invalidation_conditions": ["平台统计口径变化", "观察时点或有效播放定义缺失", "版本之间流量来源不可比"],
+      "confounders": ["账号基线", "流量来源", "发布时间", "内容时长", "题材", "封面标题"],
+      "forbidden_inferences": ["不能由单案例推出留存因果", "不能生成全平台固定阈值"]
+    },
+    {
+      "metric_id": "average_watch_duration_sec",
+      "name": "平均观看时长",
+      "operational_definition": "按平台导出的明确定义，在声明日期与范围内的总观看时长除以有效播放次数。",
+      "numerator": "总观看时长秒数",
+      "denominator": "有效播放次数",
+      "unit": "seconds",
+      "observation_window": "提交数据覆盖的完整统计周期",
+      "applicable_scope": "声明的账号、版本、日期、流量来源、题材与时长范围",
+      "invalidation_conditions": ["分子分母口径不一致", "统计周期不完整", "版本被重复发布或混合聚合"],
+      "confounders": ["视频时长", "自动循环", "重复观看", "流量来源", "账号粉丝结构"],
+      "forbidden_inferences": ["不能把峰值或重看自动解释为喜爱", "不能跨平台直接比较"]
+    },
+    {
+      "metric_id": "completion_rate",
+      "name": "完播率",
+      "operational_definition": "达到平台已声明完播定义的有效播放次数占有效播放次数的比例。",
+      "numerator": "满足完播定义的有效播放次数",
+      "denominator": "有效播放次数",
+      "unit": "ratio",
+      "observation_window": "提交数据覆盖的完整统计周期",
+      "applicable_scope": "声明的账号、版本、日期、流量来源、题材与时长范围",
+      "invalidation_conditions": ["完播定义未知", "视频时长不同且未分层", "删改重发混入同一记录"],
+      "confounders": ["视频时长", "流量来源", "账号基线", "发布时间", "封面标题"],
+      "forbidden_inferences": ["不能把完播率单独解释为内容质量或改稿因果"]
+    },
+    {
+      "metric_id": "target_action_rate",
+      "name": "预先声明目标行为率",
+      "operational_definition": "关注、追更或其他单一预先声明目标行为次数占其适用曝光或有效播放基数的比例。",
+      "numerator": "预先声明的单一目标行为次数",
+      "denominator": "与该行为口径匹配的曝光或有效播放次数",
+      "unit": "ratio",
+      "observation_window": "提交数据时声明归因窗口",
+      "applicable_scope": "声明的账号、内容系列、版本、日期与目标行为",
+      "invalidation_conditions": ["目标行为事后选择", "归因窗口缺失", "多个行为混为一个指标"],
+      "confounders": ["账号粉丝基数", "引导文案", "评论区运营", "投放", "系列上下文"],
+      "forbidden_inferences": ["不能把互动量或文件名替代为目标行为率"]
+    }
+  ],
+  "required_submission_fields": [
+    "指标口径及分子分母",
+    "观察起止日期、截至日期与时区",
+    "适用账号、内容类型、题材、时长、版本与流量来源范围",
+    "授权引用与匿名化状态",
+    "来源内容哈希与数据导出 provenance",
+    "失效条件",
+    "已知混杂因素",
+    "对照或版本实验设计"
+  ],
+  "submission": null,
+  "platform_thresholds_permitted": false
+}

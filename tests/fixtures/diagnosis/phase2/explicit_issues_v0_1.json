@@ -1,0 +1,106 @@
+{
+  "segments": [
+    {
+      "id": "seg-setup-1",
+      "order": 0,
+      "segment_type": "narration",
+      "text": "九州分为上三宗和下六门。",
+      "char_start": 0,
+      "char_end": 13,
+      "timing_range_sec": [0.0, 4.0],
+      "timing_confidence": "high"
+    },
+    {
+      "id": "seg-setup-2",
+      "order": 1,
+      "segment_type": "narration",
+      "text": "九州宗门等级森严。",
+      "char_start": 13,
+      "char_end": 23,
+      "timing_range_sec": [4.0, 8.0],
+      "timing_confidence": "high"
+    },
+    {
+      "id": "seg-choice",
+      "order": 2,
+      "segment_type": "action",
+      "text": "林夏当众撕毁婚书。",
+      "char_start": 23,
+      "char_end": 33,
+      "timing_range_sec": [11.0, 13.0],
+      "timing_confidence": "high"
+    }
+  ],
+  "beats": [
+    {
+      "id": "beat-setup-1",
+      "order": 0,
+      "segment_ids": ["seg-setup-1"],
+      "summary": "介绍宗门等级",
+      "entry_state": {
+        "knows": [], "infers": [], "expects": [], "cares_about": [],
+        "open_questions": [], "emotional_state": [], "perceived_stakes": [],
+        "cognitive_load": "low"
+      },
+      "observable_action_or_evidence": ["旁白介绍宗门等级"],
+      "exit_state": {
+        "knows": ["九州有宗门等级"], "infers": [], "expects": [], "cares_about": [],
+        "open_questions": [], "emotional_state": [], "perceived_stakes": [],
+        "cognitive_load": "medium"
+      },
+      "changed_dimensions": ["knowledge"],
+      "causal_parent_beat_ids": [], "open_loop_ids": [], "closed_loop_ids": [],
+      "primary_channel": "speech",
+      "timing_range_sec": [0.0, 4.0], "timing_confidence": "high",
+      "extraction_confidence": "high"
+    },
+    {
+      "id": "beat-setup-2",
+      "order": 1,
+      "segment_ids": ["seg-setup-2"],
+      "summary": "重复宗门等级",
+      "entry_state": {
+        "knows": ["九州有宗门等级"], "infers": [], "expects": [], "cares_about": [],
+        "open_questions": [], "emotional_state": [], "perceived_stakes": [],
+        "cognitive_load": "medium"
+      },
+      "observable_action_or_evidence": ["旁白再次介绍宗门等级"],
+      "exit_state": {
+        "knows": ["九州有宗门等级"], "infers": [], "expects": [], "cares_about": [],
+        "open_questions": [], "emotional_state": ["信息疲劳"], "perceived_stakes": [],
+        "cognitive_load": "medium"
+      },
+      "changed_dimensions": ["emotion"],
+      "causal_parent_beat_ids": ["beat-setup-1"], "open_loop_ids": [], "closed_loop_ids": [],
+      "primary_channel": "speech",
+      "timing_range_sec": [4.0, 8.0], "timing_confidence": "high",
+      "extraction_confidence": "high"
+    },
+    {
+      "id": "beat-choice",
+      "order": 2,
+      "segment_ids": ["seg-choice"],
+      "summary": "林夏拒绝婚约",
+      "entry_state": {
+        "knows": ["九州有宗门等级"], "infers": [], "expects": [], "cares_about": [],
+        "open_questions": [], "emotional_state": ["信息疲劳"], "perceived_stakes": [],
+        "cognitive_load": "medium"
+      },
+      "observable_action_or_evidence": ["林夏撕毁婚书"],
+      "exit_state": {
+        "knows": ["林夏拒绝婚约"], "infers": ["她选择反抗"],
+        "expects": ["顾家将反击"], "cares_about": ["林夏能否承担后果"],
+        "open_questions": ["顾家会怎样反击"], "emotional_state": ["紧张"],
+        "perceived_stakes": ["林夏可能失去家族庇护"], "cognitive_load": "low"
+      },
+      "changed_dimensions": ["knowledge", "choice", "stakes", "prediction"],
+      "causal_parent_beat_ids": ["beat-setup-2"], "open_loop_ids": ["loop-retaliation"],
+      "closed_loop_ids": [], "primary_channel": "visual",
+      "timing_range_sec": [11.0, 13.0], "timing_confidence": "high",
+      "extraction_confidence": "high"
+    }
+  ],
+  "claims": [],
+  "facts": [],
+  "disagreements": []
+}

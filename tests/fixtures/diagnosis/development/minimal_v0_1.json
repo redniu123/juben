@@ -1,0 +1,40 @@
+{
+  "fixture_version": "0.1",
+  "codebook_version": "0.1",
+  "split": "development",
+  "frozen": false,
+  "content_checksum": null,
+  "cases": [
+    {
+      "case_id": "case-001",
+      "genre": "都市",
+      "duration_bucket_sec": 30,
+      "quality_bucket": "strong",
+      "problem_tags": ["strong_hook"],
+      "expression_tags": ["explicit_narrative"],
+      "source_text": "林夏把婚书撕成两半。",
+      "gold": {
+        "segments": [{"id": "seg-001", "segment_type": "action"}],
+        "beats": [{"id": "beat-001", "timing_range_sec": [0.0, 2.5], "evidence_segment_ids": ["seg-001"]}],
+        "claims": [{"id": "claim-001", "evidence_segment_ids": ["seg-001"]}]
+      },
+      "prediction": {
+        "segments": [{"id": "seg-001", "segment_type": "action"}],
+        "beats": [{"id": "beat-001", "timing_range_sec": [0.0, 2.5], "evidence_segment_ids": ["seg-001"]}],
+        "claims": [{"id": "claim-001", "evidence_segment_ids": ["seg-001"]}]
+      },
+      "expert_annotations": [
+        {
+          "annotator_id": "expert-a",
+          "labels": {"opening_promise": "present", "necessary_setup": "yes"},
+          "reasons": {"opening_promise": "动作建立明确选择", "necessary_setup": "关系信息足够"}
+        },
+        {
+          "annotator_id": "expert-b",
+          "labels": {"opening_promise": "present", "necessary_setup": "uncertain"},
+          "reasons": {"opening_promise": "观众可追踪退婚结果", "necessary_setup": "缺少前文，无法确认"}
+        }
+      ]
+    }
+  ]
+}

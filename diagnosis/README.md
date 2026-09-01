@@ -1,9 +1,9 @@
-# Diagnosis V3 through Phase 5A, application service, and leased offline worker
+# Diagnosis V3 through Phase 5B trial infrastructure and leased offline worker
 
 This package is the isolated Phase 0.5 / Phase 1 foundation, the Phase 2
 evidence-diagnosis vertical slice, the Phase 3 constrained rewrite loop, and
-the Phase 4 dashboard read model, and the Phase 5A authorized Case Intake
-reference. It intentionally
+the Phase 4 dashboard read model, Phase 5A authorized Case Intake, and the
+Phase 5B offline real-outcome trial infrastructure. It intentionally
 does not import `main.py`, any Juben agent, or an external model client.
 
 Included:
@@ -52,9 +52,20 @@ Included:
 - an offline candidate-learning and regression queue that emits only
   `hypothesis` / `case_only` candidates and permanently fails closed on automatic
   Codebook promotion;
-- a Phase 5B data contract for metric definitions, dates, applicable scope,
-  rights, anonymization, hashes, invalidation conditions, and confounders, with
-  no supplied values or platform thresholds.
+- a strict Phase 5B.2 frozen-trial contract for authorization, anonymization,
+  metric definitions, observation windows, pseudonymous publication records,
+  ordinary/failure controls, comparison plans, human review, source artifacts,
+  and prohibited automatic claims;
+- a draft-finalization CLI that hashes authorized local files, reconciles every
+  submitted metric with an exact row in a canonical CSV export, and emits a
+  checksum-frozen manifest without uploading or overwriting source data;
+- a fail-closed comparability audit for account, content type, genre, duration,
+  traffic source, paid traffic, publication gap, and declared confounders;
+- bounded descriptive deltas and Wilson 95% intervals for rate metrics, with
+  blocked interpretation when scope does not match and no automatic causal
+  claim, platform threshold, genre Profile, product score, or rule promotion;
+- safe JSON and escaped standalone HTML trial reports plus append-only SQLite
+  persistence that rejects reuse of a trial id for different frozen content;
 - an isolated application service that persists Phase 2 → Phase 3 → Phase 4
   requests and `queued → running → completed/failed/dead_letter` runs in SQLite, enforces
   optimistic versions, and validates stored JSON back into domain contracts;
@@ -122,6 +133,22 @@ python -m diagnosis.dashboard.pipeline `
 python -m unittest discover -s tests\unit\diagnosis -p "test_case_intake.py" -v
 python -m diagnosis.case_intake.pipeline tests\fixtures\diagnosis\phase5a\cards
 
+# Phase 5B: finalize a draft from authorized local metric-export CSV files
+python -m unittest discover -s tests\unit\diagnosis -p "test_calibration.py" -v
+python -m diagnosis.calibration.prepare `
+  phase5b_trial_draft.json `
+  --source-root authorized_trial_data > phase5b_trial_frozen.json
+
+# Audit the frozen trial, persist it locally, and render safe reports
+python -m diagnosis.calibration.pipeline `
+  phase5b_trial_frozen.json `
+  --source-root authorized_trial_data `
+  --database phase5b_trials.sqlite3 > phase5b_report.json
+python -m diagnosis.calibration.pipeline `
+  phase5b_trial_frozen.json `
+  --source-root authorized_trial_data `
+  --format html > phase5b_report.html
+
 # Application slice: persisted Phase 2 → 3 → 4 workflow and standalone HTTP API
 python -m unittest discover -s tests\unit\diagnosis -p "test_application.py" -v
 python -m uvicorn diagnosis.web.app:create_app --factory --host 127.0.0.1 --port 8000
@@ -175,9 +202,13 @@ the Codebook or core Phase 2/4 rule meanings. In particular, the phrase
 remains `null`; 3-second contact-sheet samples are never represented with finer
 than 3-second temporal resolution.
 
-Phase 5B is intentionally not implemented. It remains blocked on authorized,
-anonymized real publication outcomes with explicit metric definitions and date
-ranges, applicable account/content/duration/traffic scope, invalidation
-conditions, confounders, multi-case ordinary/failure controls, and a comparable
-version or experiment design. No platform threshold or genre Profile is created
-from the two Phase 5A cases.
+Phase 5B trial infrastructure is implemented, but no real calibration result is
+claimed because no authorized real publication-outcome submission has been
+supplied. The pipeline accepts only checksum-frozen, locally authorized and
+anonymized data; reconciles each metric against its exact CSV row; audits
+comparison scope and confounders; and reports unmet gates. Synthetic fixtures
+remain `contract_validation_only`. Real submissions remain `descriptive_only`
+or `blocked` until source verification, comparable versions, ordinary and
+failure controls, multiple independent case comparisons, and attributed human
+confirmation are present. Even `human_review_ready` never enables automatic
+rule promotion. See `docs/diagnosis/V3_PHASE5B_TRIAL_ACCEPTANCE.md`.

@@ -139,7 +139,7 @@ class CaseIntakeRegistry:
             candidates=candidates,
             regression_queue=regression_queue,
             rejected_as_rules=rejected,
-            phase5b_contract_version="5B.1",
+            phase5b_contract_version="5B.2",
             phase5b_blockers=[
                 "缺少经授权且匿名化的真实发布指标值及完整指标口径。",
                 "缺少指标日期范围、适用账号/题材/时长/流量范围与截至日期。",
